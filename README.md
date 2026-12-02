@@ -10,6 +10,7 @@
 - [Tecnologias Utilizadas](#-tecnologias-utilizadas)
 - [Diagramas](#-diagramas)
   - [Casos de Uso](#casos-de-uso)
+  - [Diagrama de Classes](#diagrama-de-classes)
 - [Histórias de Usuário](#-histórias-de-usuário)
 - [Autores](#-autores)
 
@@ -107,11 +108,200 @@ flowchart LR
     notificar --> cobranca
 ```
 
+### Diagrama de Classes
+
+O diagrama de classes está disponível em [`docs/diagrama-classes.md`](docs/diagrama-classes.md) e reproduzido abaixo.
+
+```mermaid
+classDiagram
+    class Usuario {
+        <<abstract>>
+        +String id
+        +String nome
+        +String email
+        +String senhaHash
+        +Perfil perfil
+        +autenticar(senha) boolean
+    }
+
+    class Aluno {
+        +String matriculaNumero
+        +Curso curso
+        +matricular(disciplina, tipo) Matricula
+        +cancelarMatricula(matricula) void
+        +consultarMatriculas() List~Matricula~
+    }
+
+    class Professor {
+        +consultarAlunos(disciplina) List~Aluno~
+    }
+
+    class Secretaria {
+        +gerarCurriculo(semestre) void
+        +definirPeriodoMatricula(inicio, fim, semestre) PeriodoMatricula
+        +encerrarPeriodo(periodo) void
+    }
+
+    class Curso {
+        +String id
+        +String nome
+        +int creditos
+    }
+
+    class Disciplina {
+        +String id
+        +String nome
+        +int creditos
+        +int vagasMaximas = 60
+        +int minimoAlunos = 3
+        +StatusDisciplina status
+        +estaLotada() boolean
+        +totalInscritos() int
+        +avaliarAtivacao() void
+    }
+
+    class Semestre {
+        +String id
+        +int ano
+        +int periodo
+    }
+
+    class PeriodoMatricula {
+        +String id
+        +Date inicio
+        +Date fim
+        +boolean aberto
+        +estaAberto(data) boolean
+        +encerrar() void
+    }
+
+    class Matricula {
+        +String id
+        +TipoMatricula tipo
+        +StatusMatricula status
+        +Date data
+        +cancelar() void
+    }
+
+    class NotificacaoCobranca {
+        <<interface>>
+        +notificar(aluno, semestre) void
+    }
+
+    class Perfil {
+        <<enumeration>>
+        ALUNO
+        PROFESSOR
+        SECRETARIA
+    }
+
+    class StatusDisciplina {
+        <<enumeration>>
+        ATIVA
+        CANCELADA
+        EM_ANALISE
+    }
+
+    class TipoMatricula {
+        <<enumeration>>
+        OBRIGATORIA
+        OPTATIVA
+    }
+
+    class StatusMatricula {
+        <<enumeration>>
+        ATIVA
+        CANCELADA
+    }
+
+    %% Herança
+    Usuario <|-- Aluno
+    Usuario <|-- Professor
+    Usuario <|-- Secretaria
+
+    %% Associações
+    Aluno "N" --> "1" Curso : pertence a
+    Curso "1" o-- "N" Disciplina : oferece
+    Disciplina "N" --> "0..1" Professor : lecionada por
+    Disciplina "N" --> "1" Curso : do curso
+    PeriodoMatricula "N" --> "1" Semestre : referente a
+    Matricula "N" --> "1" Aluno : de
+    Matricula "N" --> "1" Disciplina : em
+    Matricula "N" --> "1" Semestre : no
+    Matricula ..> NotificacaoCobranca : notifica após criar
+    Usuario --> Perfil
+    Disciplina --> StatusDisciplina
+    Matricula --> TipoMatricula
+    Matricula --> StatusMatricula
+```
+
 ---
 
 ## 📖 Histórias de Usuário
 
-> _Esta seção será preenchida na etapa 2._
+### Todos os perfis
+
+**Como usuário, quero fazer login com e-mail e senha, para acessar o sistema de acordo com meu perfil.**
+- O acesso a qualquer funcionalidade exige autenticação prévia.
+- A senha é validada contra o hash armazenado (`senhaHash`); credenciais inválidas são rejeitadas.
+- Após o login, o perfil (aluno, professor ou secretaria) define quais funcionalidades ficam disponíveis.
+
+### Secretaria
+
+**Como secretaria, quero gerar o currículo do semestre, para definir as disciplinas ofertadas.**
+- O currículo é vinculado a um semestre (ano + período).
+- É possível incluir e remover disciplinas da oferta enquanto o período de matrículas não estiver aberto.
+- Cada disciplina do currículo pertence a um curso.
+
+**Como secretaria, quero gerenciar cursos, disciplinas, professores e alunos, para manter os dados acadêmicos atualizados.**
+- Permite criar, consultar, editar e remover cada uma dessas entidades (CRUD).
+- Uma disciplina pode ter um professor responsável associado.
+- Não é permitido remover um registro que possua matrículas ativas vinculadas.
+
+**Como secretaria, quero definir o período de matrículas, para delimitar quando os alunos podem se matricular.**
+- O período possui data de início e fim e está associado a um semestre.
+- Fora do período, alunos não conseguem matricular-se nem cancelar matrículas.
+- Só pode haver um período de matrículas aberto por semestre.
+
+**Como secretaria, quero encerrar o período de matrículas, para consolidar as turmas e cancelar disciplinas inviáveis.**
+- Ao encerrar, o período passa a `aberto = false`.
+- Disciplinas com menos de 3 inscritos têm status alterado para `CANCELADA`.
+- As matrículas das disciplinas canceladas são sinalizadas para o aluno.
+
+### Aluno
+
+**Como aluno, quero matricular-me em 4 disciplinas obrigatórias e 2 optativas, para cursar o semestre.**
+- A matrícula só é aceita dentro do período de matrículas aberto.
+- É exigido o total de 4 disciplinas do tipo `OBRIGATORIA` e 2 do tipo `OPTATIVA`.
+- Cada matrícula gera um registro com aluno, disciplina, semestre, tipo e data.
+- A matrícula é bloqueada quando a disciplina atinge 60 inscritos.
+
+**Como aluno, quero cancelar uma matrícula, para desistir de uma disciplina.**
+- O cancelamento só é permitido dentro do período de matrículas aberto.
+- A matrícula cancelada passa ao status `CANCELADA` e libera uma vaga na disciplina.
+- O aluno só pode cancelar matrículas de sua própria autoria.
+
+**Como aluno, quero consultar minhas matrículas, para acompanhar as disciplinas em que estou inscrito.**
+- A consulta lista disciplina, tipo, status e semestre de cada matrícula.
+- São exibidas apenas as matrículas do próprio aluno autenticado.
+
+### Professor
+
+**Como professor, quero consultar os alunos matriculados por disciplina, para conhecer minha turma.**
+- A lista mostra os alunos com matrícula `ATIVA` na disciplina.
+- O professor só visualiza disciplinas sob sua responsabilidade.
+
+### Regras do sistema
+
+**Como sistema, quero bloquear novas matrículas quando a disciplina atingir 60 inscritos, para respeitar a capacidade máxima.**
+- `Disciplina.estaLotada()` retorna verdadeiro ao alcançar `vagasMaximas` (60).
+- Tentativas de matrícula em disciplina lotada são recusadas com mensagem apropriada.
+- O cancelamento de uma matrícula reabre vaga para novas inscrições.
+
+**Como sistema, quero notificar o sistema de cobrança após a matrícula, para iniciar o faturamento do aluno.**
+- A notificação (`NotificacaoCobranca.notificar(aluno, semestre)`) ocorre após a conclusão da matrícula.
+- A notificação inclui a identificação do aluno e o semestre.
+- Falha na notificação não desfaz a matrícula, mas é registrada para reprocessamento.
 
 ---
 
