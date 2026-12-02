@@ -8,6 +8,7 @@
 ## 📚 Índice
 - [Sobre o Projeto](#-sobre-o-projeto)
 - [Tecnologias Utilizadas](#-tecnologias-utilizadas)
+- [Como rodar o back-end](#-como-rodar-o-back-end)
 - [Diagramas](#-diagramas)
   - [Casos de Uso](#casos-de-uso)
   - [Diagrama de Classes](#diagrama-de-classes)
@@ -46,6 +47,20 @@ Ao concluir uma matrícula, o **Sistema de Cobrança** (serviço externo) é not
 
 ### 🔗 Integrações
 * **Sistema de Cobrança:** serviço externo notificado após a matrícula do aluno.
+
+---
+
+## ▶️ Como rodar o back-end
+
+Pré-requisitos: JDK 25. A conexão com o MongoDB Atlas é lida da variável de ambiente `MONGODB_URI` (veja `backend/.env.example`).
+
+```powershell
+cd backend
+$env:MONGODB_URI="<sua-uri-do-atlas>"
+.\mvnw.cmd spring-boot:run
+```
+
+A API sobe em `http://localhost:8080`; verifique com `http://localhost:8080/actuator/health`.
 
 ---
 
