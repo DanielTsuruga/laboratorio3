@@ -234,3 +234,24 @@ button.perigo:hover {
   font-size: 0.9rem;
   margin: 0 0 1rem;
 }
+
+/* Contadores (aluno) */
+.contadores {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.contador {
+  background: #eef2fb;
+  border: 1px solid var(--cor-borda);
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+section h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.75rem;
+}
