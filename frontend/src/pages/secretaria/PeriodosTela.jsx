@@ -1,0 +1,73 @@
+import { useEffect, useState } from 'react'
+import CrudTela from './CrudTela.jsx'
+import { periodosApi, semestresApi } from '../../api/secretaria.js'
+
+// Converte Date/ISO -> valor aceito por <input type="datetime-local">
+function paraInputLocal(valor) {
+  if (!valor) return ''
+  const d = new Date(valor)
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+function formatar(valor) {
+  if (!valor) return '—'
+  return new Date(valor).toLocaleString('pt-BR')
+}
+
+export default function PeriodosTela() {
+  const [semestres, setSemestres] = useState([])
+
+  useEffect(() => {
+    semestresApi.listar().then(setSemestres).catch(() => setSemestres([]))
+  }, [])
+
+  const opcoesSemestre = semestres.map((s) => ({
+    valor: s.id,
+    rotulo: `${s.ano}/${s.periodo}`,
+  }))
+
+  return (
+    <CrudTela
+      titulo="Períodos de Matrícula"
+      api={periodosApi}
+      vazioInicial={{ inicio: '', fim: '', semestreId: '', aberto: 'false' }}
+      campos={[
+        { nome: 'inicio', rotulo: 'Início', tipo: 'datetime-local', obrigatorio: true },
+        { nome: 'fim', rotulo: 'Fim', tipo: 'datetime-local', obrigatorio: true },
+        { nome: 'semestreId', rotulo: 'Semestre', tipo: 'select', opcoes: opcoesSemestre, obrigatorio: true },
+        {
+          nome: 'aberto',
+          rotulo: 'Aberto',
+          tipo: 'select',
+          opcoes: [
+            { valor: 'true', rotulo: 'Sim' },
+            { valor: 'false', rotulo: 'Não' },
+          ],
+        },
+      ]}
+      colunas={[
+        { chave: 'inicio', rotulo: 'Início', render: (p) => formatar(p.inicio) },
+        { chave: 'fim', rotulo: 'Fim', render: (p) => formatar(p.fim) },
+        {
+          chave: 'semestre',
+          rotulo: 'Semestre',
+          render: (p) => (p.semestreAno ? `${p.semestreAno}/${p.semestrePeriodo}` : '—'),
+        },
+        { chave: 'aberto', rotulo: 'Aberto', render: (p) => (p.aberto ? 'Sim' : 'Não') },
+      ]}
+      montarPayload={(f) => ({
+        inicio: new Date(f.inicio).toISOString(),
+        fim: new Date(f.fim).toISOString(),
+        semestreId: f.semestreId || null,
+        aberto: f.aberto === 'true',
+      })}
+      montarEdicao={(p) => ({
+        inicio: paraInputLocal(p.inicio),
+        fim: paraInputLocal(p.fim),
+        semestreId: p.semestreId || '',
+        aberto: p.aberto ? 'true' : 'false',
+      })}
+    />
+  )
+}
