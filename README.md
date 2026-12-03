@@ -9,6 +9,7 @@
 - [Sobre o Projeto](#-sobre-o-projeto)
 - [Tecnologias Utilizadas](#-tecnologias-utilizadas)
 - [Como rodar o back-end](#-como-rodar-o-back-end)
+- [Como rodar o front-end](#-como-rodar-o-front-end)
 - [Diagramas](#-diagramas)
   - [Casos de Uso](#casos-de-uso)
   - [Diagrama de Classes](#diagrama-de-classes)
@@ -73,6 +74,20 @@ Autenticação via JWT (login em `POST /api/auth/login` com `email` + `senha`; d
 | Secretaria | `secretaria@teste.com` | `secretaria123` |
 | Professor | `professor@teste.com` | `professor123` |
 | Aluno | `aluno@teste.com` | `aluno123` |
+
+---
+
+## 💻 Como rodar o front-end
+
+Pré-requisitos: Node.js 18+ e o back-end rodando. A URL da API vem de `VITE_API_URL` (veja `frontend/.env.example`).
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+O front sobe em `http://localhost:5173`. Faça login com um dos usuários de teste acima para acessar a home do perfil correspondente.
 
 ---
 
