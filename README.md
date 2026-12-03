@@ -57,10 +57,22 @@ Pré-requisitos: JDK 25. A conexão com o MongoDB Atlas é lida da variável de 
 ```powershell
 cd backend
 $env:MONGODB_URI="<sua-uri-do-atlas>"
+$env:JWT_SECRET="<segredo-com-no-minimo-32-caracteres>"
+$env:JWT_EXPIRATION_MS="86400000"
 .\mvnw.cmd spring-boot:run
 ```
 
-A API sobe em `http://localhost:8080`; verifique com `http://localhost:8080/actuator/health`.
+A API sobe em `http://localhost:8080`; verifique com `http://localhost:8080/actuator/health`. Veja `backend/.env.example` para todas as variáveis.
+
+### 🔐 Autenticação e usuários de teste
+
+Autenticação via JWT (login em `POST /api/auth/login` com `email` + `senha`; dados do usuário em `GET /api/auth/me`). No primeiro startup, um seed cria estes usuários de desenvolvimento (senhas sobrescritíveis por `SEED_*_SENHA`):
+
+| Perfil | E-mail | Senha (dev) |
+| :--- | :--- | :--- |
+| Secretaria | `secretaria@teste.com` | `secretaria123` |
+| Professor | `professor@teste.com` | `professor123` |
+| Aluno | `aluno@teste.com` | `aluno123` |
 
 ---
 

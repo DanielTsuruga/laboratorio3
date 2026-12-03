@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 @Getter
@@ -23,8 +24,10 @@ public abstract class Usuario {
 
     @NotBlank
     @Email
+    @Indexed(unique = true)
     private String email;
 
+    /** Hash BCrypt da senha; a senha em texto nunca é persistida. */
     @NotBlank
     private String senhaHash;
 
