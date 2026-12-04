@@ -65,6 +65,13 @@ $env:JWT_EXPIRATION_MS="86400000"
 
 A API sobe em `http://localhost:8080`; verifique com `http://localhost:8080/actuator/health`. Veja `backend/.env.example` para todas as variáveis.
 
+Para apenas compilar (sem subir a aplicação nem conexão com o banco):
+
+```powershell
+cd backend
+.\mvnw.cmd -q clean compile
+```
+
 ### 🔐 Autenticação e usuários de teste
 
 Autenticação via JWT (login em `POST /api/auth/login` com `email` + `senha`; dados do usuário em `GET /api/auth/me`). No primeiro startup, um seed cria estes usuários de desenvolvimento (senhas sobrescritíveis por `SEED_*_SENHA`):
@@ -88,6 +95,54 @@ npm run dev
 ```
 
 O front sobe em `http://localhost:5173`. Faça login com um dos usuários de teste acima para acessar a home do perfil correspondente.
+
+Para gerar o build de produção do front:
+
+```powershell
+cd frontend
+npm install
+npm run build
+```
+
+---
+
+## 🔒 Encerramento do período de matrículas
+
+Fluxo da secretaria para consolidar as turmas ao fim das inscrições:
+
+- **Endpoint:** `POST /api/secretaria/periodos/{id}/encerrar` (perfil SECRETARIA).
+- **Ação:** marca o período como `aberto = false` e, para cada disciplina do semestre, define o status:
+  - `ATIVA` quando tem **≥ 3** matrículas ativas (`minimoAlunos`);
+  - `CANCELADA` quando tem **< 3**. As matrículas ativas das disciplinas canceladas passam a `CANCELADA`.
+- **Resposta (resumo):** `{ periodoId, disciplinasAtivas, disciplinasCanceladas, matriculasCanceladas, nomesAtivas[], nomesCanceladas[] }`.
+- **Front-end:** botão **"Encerrar período"** na tela *Períodos* (com confirmação e exibição do resumo). No **AlunoHome**, matrículas cuja disciplina foi cancelada por baixa adesão exibem *"Disciplina cancelada por falta de inscritos"*.
+- **Pós-encerramento:** novas matrículas e cancelamentos ficam bloqueados (não há período aberto → `400`). Encerrar um período já fechado retorna `409`.
+
+---
+
+## ⚠️ Limitações conhecidas
+
+- **Limite de 60 não atômico sob concorrência:** a checagem de capacidade (`Disciplina.estaLotada()`, `vagasMaximas = 60`) conta as matrículas ativas e grava em seguida, sem transação distribuída. Sob requisições simultâneas pode-se ultrapassar o limite por uma pequena margem. Um índice único parcial (`uk_matricula_ativa`) impede **duplicatas** do mesmo aluno/disciplina/semestre, mas não serializa a contagem global de vagas.
+- **Encerramento manual:** não há agendador. O período só é encerrado quando a secretaria aciona `POST .../encerrar`. "Disciplina do semestre" é inferida pelas disciplinas que têm matrícula no semestre.
+- **Semestre/currículo:** a oferta de disciplinas por semestre é expressa via matrículas (`@DocumentReference`), não por uma lista explícita de disciplinas no semestre.
+
+---
+
+## ✅ Checklist modelo ↔ código
+
+| Elemento do diagrama | Implementação | Observação |
+| :--- | :--- | :--- |
+| `Usuario.autenticar(senha)` | `model/Usuario.java` → usado em `AuthService.login` | Compara com hash BCrypt |
+| `Aluno.matricular / cancelarMatricula / consultarMatriculas` | `model/Aluno.java` | Helpers de domínio; fluxo persistido fica em `MatriculaService` |
+| `Professor.consultarAlunos(disciplina, matriculas)` | `model/Professor.java` | Lista de matrículas injetada pelo serviço |
+| `Secretaria.gerarCurriculo / definirPeriodoMatricula / encerrarPeriodo` | `model/Secretaria.java` | `encerrarPeriodo` orquestrado por `PeriodoMatriculaService.encerrar` |
+| `Disciplina.estaLotada / totalInscritos / avaliarAtivacao` | `model/Disciplina.java` | Usam `inscritosAtivos` (transiente) preenchido pelo serviço |
+| `PeriodoMatricula.estaAberto / encerrar` | `model/PeriodoMatricula.java` | `encerrar` usado em `Secretaria.encerrarPeriodo` |
+| `Matricula.cancelar` | `model/Matricula.java` | Usado no cancelamento do aluno e no encerramento |
+| `NotificacaoCobranca.notificar` | `service/NotificacaoCobranca*.java` | Acionado após a matrícula |
+| Status finais (`StatusDisciplina`, `StatusMatricula`) | `enums/` + `MatriculaResponse.disciplinaStatus` | Aluno vê disciplina cancelada por baixa adesão |
+
+Sem `UnsupportedOperationException` remanescentes: `Select-String -Path backend\src -Pattern "UnsupportedOperationException" -Recurse` não retorna ocorrências.
 
 ---
 
@@ -175,13 +230,13 @@ classDiagram
     }
 
     class Professor {
-        +consultarAlunos(disciplina) List~Aluno~
+        +consultarAlunos(disciplina, matriculas) List~Aluno~
     }
 
     class Secretaria {
-        +gerarCurriculo(semestre) void
+        +gerarCurriculo(semestre, disciplinas) void
         +definirPeriodoMatricula(inicio, fim, semestre) PeriodoMatricula
-        +encerrarPeriodo(periodo) void
+        +encerrarPeriodo(periodo, disciplinas) void
     }
 
     class Curso {
@@ -197,6 +252,7 @@ classDiagram
         +int vagasMaximas = 60
         +int minimoAlunos = 3
         +StatusDisciplina status
+        +int inscritosAtivos
         +estaLotada() boolean
         +totalInscritos() int
         +avaliarAtivacao() void

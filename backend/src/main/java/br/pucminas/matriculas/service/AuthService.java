@@ -27,7 +27,7 @@ public class AuthService {
     public LoginResponse login(LoginRequest request) {
         Usuario usuario = usuarioRepository.findByEmail(request.email())
                 .orElseThrow(() -> new BadCredentialsException(CREDENCIAIS_INVALIDAS));
-        if (!passwordEncoder.matches(request.senha(), usuario.getSenhaHash())) {
+        if (!usuario.autenticar(request.senha())) {
             throw new BadCredentialsException(CREDENCIAIS_INVALIDAS);
         }
         String token = jwtService.gerarToken(usuario);

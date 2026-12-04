@@ -12,6 +12,8 @@ import { mensagemErro } from '../../api/secretaria.js'
  *  - vazioInicial: objeto com os campos do formulário
  *  - montarPayload?: (form) => payload  (default: o próprio form)
  *  - montarEdicao?: (item) => form      (default: copia pelas chaves de vazioInicial)
+ *  - acoesExtra?: (item, { recarregar, setErro, setSucesso }) => ReactNode
+ *      botões extras por linha, antes de Editar/Excluir
  */
 export default function CrudTela({
   titulo,
@@ -21,6 +23,7 @@ export default function CrudTela({
   vazioInicial,
   montarPayload = (f) => f,
   montarEdicao,
+  acoesExtra,
 }) {
   const [itens, setItens] = useState([])
   const [form, setForm] = useState(vazioInicial)
@@ -166,6 +169,8 @@ export default function CrudTela({
                 ))}
                 <td>
                   <div className="acoes">
+                    {acoesExtra &&
+                      acoesExtra(item, { recarregar: carregar, setErro, setSucesso })}
                     <button className="secundario" onClick={() => editar(item)}>
                       Editar
                     </button>

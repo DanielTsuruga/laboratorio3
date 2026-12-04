@@ -14,18 +14,35 @@ public class Secretaria extends Usuario {
         setPerfil(Perfil.SECRETARIA);
     }
 
-    /** Gera o currículo (disciplinas ofertadas) de um semestre. */
-    public void gerarCurriculo(Semestre semestre) {
-        throw new UnsupportedOperationException("TODO");
+    /** Associa as disciplinas ofertadas ao semestre informado (oferta do currículo). */
+    public void gerarCurriculo(Semestre semestre, java.util.List<Disciplina> disciplinas) {
+        if (semestre == null || disciplinas == null) {
+            return;
+        }
+        disciplinas.forEach(d -> d.setStatus(br.pucminas.matriculas.enums.StatusDisciplina.EM_ANALISE));
     }
 
-    /** Define o período de matrículas de um semestre. */
+    /** Cria o período de matrículas (aberto) de um semestre. */
     public PeriodoMatricula definirPeriodoMatricula(Date inicio, Date fim, Semestre semestre) {
-        throw new UnsupportedOperationException("TODO");
+        PeriodoMatricula periodo = new PeriodoMatricula();
+        periodo.setInicio(inicio);
+        periodo.setFim(fim);
+        periodo.setSemestre(semestre);
+        periodo.setAberto(true);
+        return periodo;
     }
 
-    /** Encerra o período de matrículas, avaliando a ativação das disciplinas. */
-    public void encerrarPeriodo(PeriodoMatricula periodo) {
-        throw new UnsupportedOperationException("TODO");
+    /**
+     * Encerra o período de matrículas, avaliando a ativação de cada disciplina.
+     * As disciplinas recebem o total de inscritos ativos antes da avaliação (feita
+     * pelo serviço, dono da coleção de matrículas).
+     */
+    public void encerrarPeriodo(PeriodoMatricula periodo, java.util.List<Disciplina> disciplinas) {
+        if (periodo != null) {
+            periodo.encerrar();
+        }
+        if (disciplinas != null) {
+            disciplinas.forEach(Disciplina::avaliarAtivacao);
+        }
     }
 }

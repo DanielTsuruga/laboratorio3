@@ -16,7 +16,11 @@ export const disciplinasApi = crud('disciplinas')
 export const professoresApi = crud('professores')
 export const alunosApi = crud('alunos')
 export const semestresApi = crud('semestres')
-export const periodosApi = crud('periodos')
+export const periodosApi = {
+  ...crud('periodos'),
+  // Encerra o período; retorna o resumo { disciplinasAtivas, disciplinasCanceladas, ... }
+  encerrar: (id) => api.post(`/api/secretaria/periodos/${id}/encerrar`).then((r) => r.data),
+}
 
 // Extrai mensagem de erro do back-end ({mensagem} ou {message})
 export function mensagemErro(err, fallback = 'Erro inesperado') {

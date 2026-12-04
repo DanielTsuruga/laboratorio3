@@ -23,13 +23,13 @@ classDiagram
     }
 
     class Professor {
-        +consultarAlunos(disciplina) List~Aluno~
+        +consultarAlunos(disciplina, matriculas) List~Aluno~
     }
 
     class Secretaria {
-        +gerarCurriculo(semestre) void
+        +gerarCurriculo(semestre, disciplinas) void
         +definirPeriodoMatricula(inicio, fim, semestre) PeriodoMatricula
-        +encerrarPeriodo(periodo) void
+        +encerrarPeriodo(periodo, disciplinas) void
     }
 
     class Curso {
@@ -45,6 +45,7 @@ classDiagram
         +int vagasMaximas = 60
         +int minimoAlunos = 3
         +StatusDisciplina status
+        +int inscritosAtivos
         +estaLotada() boolean
         +totalInscritos() int
         +avaliarAtivacao() void
@@ -127,8 +128,14 @@ classDiagram
 
 ## Observações
 
-- **Usuario** é abstrata; `Aluno`, `Professor` e `Secretaria` herdam seus atributos.
-- `tipo` em **Matricula** representa a opção da inscrição (OBRIGATORIA = 1ª opção, OPTATIVA = alternativa), não o tipo da disciplina.
-- `Disciplina.estaLotada()` retorna verdadeiro ao atingir `vagasMaximas` (60), bloqueando novas matrículas.
-- `Disciplina.avaliarAtivacao()` é usada ao encerrar o período: cancela a disciplina (status `CANCELADA`) quando há menos de `minimoAlunos` (3) inscritos.
+- **Usuario** é abstrata; `Aluno`, `Professor` e `Secretaria` herdam seus atributos. `Usuario.autenticar(senha)` compara a senha ao hash BCrypt e é usada por `AuthService.login`.
+- `tipo` em **Matricula** representa a opção da inscrição (OBRIGATORIA = 1ª opção, OPTATIVA = alternativa), não o tipo da disciplina. `Matricula.cancelar()` muda o status para `CANCELADA` e é usada no cancelamento do aluno e no encerramento do período.
+- `Disciplina.inscritosAtivos` é um campo **transiente** (não persistido): o serviço o preenche a partir da coleção de matrículas antes de chamar `estaLotada()` ou `avaliarAtivacao()`.
+- `Disciplina.estaLotada()` retorna verdadeiro ao atingir `vagasMaximas` (60), bloqueando novas matrículas (usado em `MatriculaService.matricular`).
+- `Disciplina.avaliarAtivacao()` é usada ao encerrar o período: cancela a disciplina (status `CANCELADA`) quando há menos de `minimoAlunos` (3) inscritos; caso contrário a marca `ATIVA`.
+- `PeriodoMatricula.encerrar()` apenas marca `aberto = false`; `estaAberto(data)` indica se a data está dentro de um período aberto.
+- `Secretaria.encerrarPeriodo(periodo, disciplinas)` encerra o período e avalia a ativação de cada disciplina do semestre (orquestrado por `PeriodoMatriculaService.encerrar`, que também cancela as matrículas das disciplinas canceladas).
+- Métodos de domínio que precisam de dados de outras coleções recebem-nos por parâmetro (ex.: `Professor.consultarAlunos(disciplina, matriculas)`, `Secretaria.gerarCurriculo(semestre, disciplinas)`), pois o repositório é a fonte dessas coleções.
 - `NotificacaoCobranca.notificar()` é acionada após a criação de uma `Matricula`.
+
+> Nota de implementação: o back-end usa **MongoDB** (Spring Data MongoDB). As associações do diagrama correspondem a `@DocumentReference` entre documentos; não há `@ManyToOne`/tabelas relacionais.

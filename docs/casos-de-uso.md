@@ -63,7 +63,7 @@ flowchart LR
 | Secretaria | Gerar currículo do semestre | Montar a grade de disciplinas ofertadas no semestre. |
 | Secretaria | Gerenciar cursos, disciplinas, professores e alunos | CRUD das entidades acadêmicas. |
 | Secretaria | Definir período de matrículas | Abrir a janela em que alunos podem se matricular. |
-| Secretaria | Encerrar período de matrículas | Fechar o período e cancelar disciplinas com menos de 3 inscritos. |
+| Secretaria | Encerrar período de matrículas | `POST /api/secretaria/periodos/{id}/encerrar`: marca o período como fechado, define cada disciplina do semestre como ATIVA (≥ 3 inscritos) ou CANCELADA (< 3), cancela as matrículas das disciplinas canceladas e retorna o resumo (nº de ativas/canceladas, matrículas canceladas e nomes). Ação manual, sem agendador. Encerrar duas vezes retorna 409; após o encerramento, matrícula/cancelamento ficam bloqueados (400). |
 | Aluno | Matricular-se | Inscrever-se em 4 disciplinas obrigatórias + 2 optativas. |
 | Aluno | Cancelar matrícula | Remover uma inscrição em disciplina. |
 | Aluno | Consultar matrículas | Visualizar as disciplinas em que está inscrito. |

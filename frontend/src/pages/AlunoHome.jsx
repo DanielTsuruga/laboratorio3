@@ -121,23 +121,34 @@ export default function AlunoHome() {
               </tr>
             </thead>
             <tbody>
-              {matriculas.map((m) => (
-                <tr key={m.id}>
-                  <td>{m.disciplinaNome}</td>
-                  <td>{m.tipo}</td>
-                  <td>{m.semestreAno ? `${m.semestreAno}/${m.semestrePeriodo}` : '—'}</td>
-                  <td>{m.status}</td>
-                  <td>
-                    {m.status === 'ATIVA' ? (
-                      <button className="perigo" onClick={() => cancelar(m.id)}>
-                        Cancelar
-                      </button>
-                    ) : (
-                      <span className="vazio">—</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
+              {matriculas.map((m) => {
+                const canceladaPorBaixaAdesao =
+                  m.status === 'CANCELADA' && m.disciplinaStatus === 'CANCELADA'
+                return (
+                  <tr key={m.id}>
+                    <td>{m.disciplinaNome}</td>
+                    <td>{m.tipo}</td>
+                    <td>{m.semestreAno ? `${m.semestreAno}/${m.semestrePeriodo}` : '—'}</td>
+                    <td>
+                      {m.status}
+                      {canceladaPorBaixaAdesao && (
+                        <span className="erro" style={{ display: 'block', fontSize: '0.8rem' }}>
+                          Disciplina cancelada por falta de inscritos
+                        </span>
+                      )}
+                    </td>
+                    <td>
+                      {m.status === 'ATIVA' ? (
+                        <button className="perigo" onClick={() => cancelar(m.id)}>
+                          Cancelar
+                        </button>
+                      ) : (
+                        <span className="vazio">—</span>
+                      )}
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         )}

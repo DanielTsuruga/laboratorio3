@@ -22,18 +22,31 @@ public class Aluno extends Usuario {
         setPerfil(Perfil.ALUNO);
     }
 
-    /** Matricula o aluno em uma disciplina com o tipo informado. */
+    /** Matrículas do aluno (preenchidas pelo serviço; não persistidas no documento do aluno). */
+    @org.springframework.data.annotation.Transient
+    private List<Matricula> matriculas = new java.util.ArrayList<>();
+
+    /** Cria uma matrícula ATIVA deste aluno na disciplina, com o tipo informado. */
     public Matricula matricular(Disciplina disciplina, TipoMatricula tipo) {
-        throw new UnsupportedOperationException("TODO");
+        Matricula m = new Matricula();
+        m.setAluno(this);
+        m.setDisciplina(disciplina);
+        m.setTipo(tipo);
+        m.setStatus(br.pucminas.matriculas.enums.StatusMatricula.ATIVA);
+        m.setData(new java.util.Date());
+        matriculas.add(m);
+        return m;
     }
 
     /** Cancela uma matrícula do aluno. */
     public void cancelarMatricula(Matricula matricula) {
-        throw new UnsupportedOperationException("TODO");
+        if (matricula != null) {
+            matricula.cancelar();
+        }
     }
 
     /** Retorna as matrículas do aluno. */
     public List<Matricula> consultarMatriculas() {
-        throw new UnsupportedOperationException("TODO");
+        return matriculas;
     }
 }

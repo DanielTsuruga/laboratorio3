@@ -53,6 +53,6 @@ public class Matricula {
 
     /** Cancela a matrícula. */
     public void cancelar() {
-        throw new UnsupportedOperationException("TODO");
+        this.status = StatusMatricula.CANCELADA;
     }
 }

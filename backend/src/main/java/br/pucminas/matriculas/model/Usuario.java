@@ -33,8 +33,12 @@ public abstract class Usuario {
 
     private Perfil perfil;
 
-    /** Valida a senha informada contra o hash armazenado. */
+    /** Valida a senha informada contra o hash BCrypt armazenado. */
     public boolean autenticar(String senha) {
-        throw new UnsupportedOperationException("TODO");
+        if (senha == null || senhaHash == null) {
+            return false;
+        }
+        return new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder()
+                .matches(senha, senhaHash);
     }
 }

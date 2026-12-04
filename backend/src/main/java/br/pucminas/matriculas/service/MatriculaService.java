@@ -97,8 +97,8 @@ public class MatriculaService {
         }
 
         // Capacidade da disciplina (bloqueia em vagasMaximas ativas)
-        long inscritos = inscritosAtivos(disciplina.getId());
-        if (inscritos >= disciplina.getVagasMaximas()) {
+        disciplina.setInscritosAtivos((int) inscritosAtivos(disciplina.getId()));
+        if (disciplina.estaLotada()) {
             throw new RegraNegocioException("Disciplina lotada; inscrições encerradas");
         }
 
@@ -132,7 +132,7 @@ public class MatriculaService {
         }
         // Só com período aberto do semestre da matrícula
         periodoAbertoDoSemestre(m.getSemestre() != null ? m.getSemestre().getId() : null);
-        m.setStatus(StatusMatricula.CANCELADA);
+        m.cancelar();
         matriculaRepository.save(m);
     }
 

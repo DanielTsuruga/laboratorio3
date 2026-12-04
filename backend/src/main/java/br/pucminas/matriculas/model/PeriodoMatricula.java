@@ -30,11 +30,14 @@ public class PeriodoMatricula {
 
     /** Indica se a data informada está dentro do período aberto. */
     public boolean estaAberto(Date data) {
-        throw new UnsupportedOperationException("TODO");
+        if (!aberto || data == null || inicio == null || fim == null) {
+            return false;
+        }
+        return !data.before(inicio) && !data.after(fim);
     }
 
     /** Encerra o período de matrículas. */
     public void encerrar() {
-        throw new UnsupportedOperationException("TODO");
+        this.aberto = false;
     }
 }

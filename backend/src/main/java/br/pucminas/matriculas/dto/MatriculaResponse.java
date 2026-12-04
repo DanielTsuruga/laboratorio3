@@ -1,5 +1,6 @@
 package br.pucminas.matriculas.dto;
 
+import br.pucminas.matriculas.enums.StatusDisciplina;
 import br.pucminas.matriculas.enums.StatusMatricula;
 import br.pucminas.matriculas.enums.TipoMatricula;
 import br.pucminas.matriculas.model.Matricula;
@@ -12,6 +13,7 @@ public record MatriculaResponse(
         String disciplinaNome,
         TipoMatricula tipo,
         StatusMatricula status,
+        StatusDisciplina disciplinaStatus,
         Date data,
         String semestreId,
         Integer semestreAno,
@@ -26,6 +28,7 @@ public record MatriculaResponse(
                 disc != null ? disc.getNome() : null,
                 m.getTipo(),
                 m.getStatus(),
+                disc != null ? disc.getStatus() : null,
                 m.getData(),
                 sem != null ? sem.getId() : null,
                 sem != null ? sem.getAno() : null,

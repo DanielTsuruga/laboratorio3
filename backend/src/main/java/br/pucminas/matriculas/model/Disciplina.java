@@ -39,18 +39,31 @@ public class Disciplina {
     @DocumentReference
     private Curso curso;
 
+    /**
+     * Total de alunos com matrícula ativa na disciplina. Não é persistido:
+     * o serviço o preenche a partir da coleção de matrículas antes de avaliar a ativação.
+     */
+    @org.springframework.data.annotation.Transient
+    private int inscritosAtivos;
+
     /** Indica se a disciplina atingiu a capacidade máxima (vagasMaximas). */
     public boolean estaLotada() {
-        throw new UnsupportedOperationException("TODO");
+        return inscritosAtivos >= vagasMaximas;
     }
 
     /** Total de alunos com matrícula ativa na disciplina. */
     public int totalInscritos() {
-        throw new UnsupportedOperationException("TODO");
+        return inscritosAtivos;
     }
 
-    /** Avalia a ativação/cancelamento da disciplina conforme o mínimo de alunos. */
+    /**
+     * Avalia a ativação/cancelamento da disciplina conforme o mínimo de alunos.
+     * Com menos de {@code minimoAlunos} inscritos ativos a disciplina é CANCELADA;
+     * caso contrário passa a ATIVA.
+     */
     public void avaliarAtivacao() {
-        throw new UnsupportedOperationException("TODO");
+        this.status = inscritosAtivos < minimoAlunos
+                ? StatusDisciplina.CANCELADA
+                : StatusDisciplina.ATIVA;
     }
 }

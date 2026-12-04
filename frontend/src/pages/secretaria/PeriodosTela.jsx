@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import CrudTela from './CrudTela.jsx'
-import { periodosApi, semestresApi } from '../../api/secretaria.js'
+import { periodosApi, semestresApi, mensagemErro } from '../../api/secretaria.js'
 
 // Converte Date/ISO -> valor aceito por <input type="datetime-local">
 function paraInputLocal(valor) {
@@ -17,6 +17,7 @@ function formatar(valor) {
 
 export default function PeriodosTela() {
   const [semestres, setSemestres] = useState([])
+  const [resumo, setResumo] = useState(null)
 
   useEffect(() => {
     semestresApi.listar().then(setSemestres).catch(() => setSemestres([]))
@@ -27,7 +28,42 @@ export default function PeriodosTela() {
     rotulo: `${s.ano}/${s.periodo}`,
   }))
 
+  async function encerrar(periodo, { recarregar, setErro, setSucesso }) {
+    if (
+      !window.confirm(
+        'Confirma o encerramento deste período? Disciplinas com menos de 3 inscritos serão canceladas.',
+      )
+    ) {
+      return
+    }
+    setErro('')
+    setSucesso('')
+    setResumo(null)
+    try {
+      const r = await periodosApi.encerrar(periodo.id)
+      setResumo(r)
+      setSucesso('Período encerrado.')
+      recarregar()
+    } catch (err) {
+      setErro(mensagemErro(err, 'Não foi possível encerrar o período.'))
+    }
+  }
+
   return (
+    <>
+      {resumo && (
+        <div className="contadores" style={{ flexWrap: 'wrap' }}>
+          <span className="contador">Disciplinas ativas: {resumo.disciplinasAtivas}</span>
+          <span className="contador">Disciplinas canceladas: {resumo.disciplinasCanceladas}</span>
+          <span className="contador">Matrículas canceladas: {resumo.matriculasCanceladas}</span>
+          {resumo.nomesAtivas?.length > 0 && (
+            <span className="contador">Ativas: {resumo.nomesAtivas.join(', ')}</span>
+          )}
+          {resumo.nomesCanceladas?.length > 0 && (
+            <span className="contador">Canceladas: {resumo.nomesCanceladas.join(', ')}</span>
+          )}
+        </div>
+      )}
     <CrudTela
       titulo="Períodos de Matrícula"
       api={periodosApi}
@@ -68,6 +104,14 @@ export default function PeriodosTela() {
         semestreId: p.semestreId || '',
         aberto: p.aberto ? 'true' : 'false',
       })}
+      acoesExtra={(p, ctx) =>
+        p.aberto ? (
+          <button key="encerrar" className="perigo" onClick={() => encerrar(p, ctx)}>
+            Encerrar período
+          </button>
+        ) : null
+      }
     />
+    </>
   )
 }

@@ -1,5 +1,6 @@
 package br.pucminas.matriculas.controller;
 
+import br.pucminas.matriculas.dto.EncerramentoResponse;
 import br.pucminas.matriculas.dto.PeriodoMatriculaRequest;
 import br.pucminas.matriculas.dto.PeriodoMatriculaResponse;
 import br.pucminas.matriculas.service.PeriodoMatriculaService;
@@ -44,5 +45,10 @@ public class PeriodoMatriculaController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void excluir(@PathVariable String id) {
         service.excluir(id);
+    }
+
+    @PostMapping("/{id}/encerrar")
+    public EncerramentoResponse encerrar(@PathVariable String id) {
+        return service.encerrar(id);
     }
 }
