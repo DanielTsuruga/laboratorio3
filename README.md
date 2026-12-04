@@ -65,6 +65,12 @@ $env:JWT_EXPIRATION_MS="86400000"
 
 A API sobe em `http://localhost:8080`; verifique com `http://localhost:8080/actuator/health`. Veja `backend/.env.example` para todas as variáveis.
 
+> [!IMPORTANT]
+> A aplicação **não sobe sem conexão com o banco**: `MONGODB_URI` precisa apontar para um MongoDB acessível. Sem Atlas, use um **MongoDB local**, por exemplo:
+> ```powershell
+> $env:MONGODB_URI="mongodb://localhost:27017/matriculas"
+> ```
+
 Para apenas compilar (sem subir a aplicação nem conexão com o banco):
 
 ```powershell
@@ -117,6 +123,14 @@ Fluxo da secretaria para consolidar as turmas ao fim das inscrições:
 - **Resposta (resumo):** `{ periodoId, disciplinasAtivas, disciplinasCanceladas, matriculasCanceladas, nomesAtivas[], nomesCanceladas[] }`.
 - **Front-end:** botão **"Encerrar período"** na tela *Períodos* (com confirmação e exibição do resumo). No **AlunoHome**, matrículas cuja disciplina foi cancelada por baixa adesão exibem *"Disciplina cancelada por falta de inscritos"*.
 - **Pós-encerramento:** novas matrículas e cancelamentos ficam bloqueados (não há período aberto → `400`). Encerrar um período já fechado retorna `409`.
+
+### Testar o encerramento pela interface
+
+1. Login como **secretaria** → cadastre um semestre, disciplinas e um **período aberto** para esse semestre.
+2. Login como **aluno** → matricule-se nas disciplinas (deixe pelo menos uma com **menos de 3** inscritos ativos).
+3. Volte como **secretaria** → tela *Períodos* → clique em **"Encerrar período"** e confirme. O resumo exibe disciplinas ativas/canceladas e matrículas canceladas.
+4. Login como **aluno** → em *Minhas matrículas*, a disciplina cancelada mostra *"Disciplina cancelada por falta de inscritos"*.
+5. Tente **encerrar de novo** (409) ou **matricular/cancelar** após o encerramento (400) — ambos são bloqueados.
 
 ---
 
